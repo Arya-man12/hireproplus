@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HireProPlus</title>
+</head>
+<body>
+
+<h1>HireProPlus Dashboard</h1>
+
+<h2>Upload Job Description</h2>
+<form action="/submit-jd" method="post">
+    <textarea name="jd" rows="5" cols="50"></textarea><br>
+    <button type="submit">Submit JD</button>
+</form>
+
+<hr>
+
+<h2>Upload Resumes</h2>
+<form action="/submit-resumes" method="post">
+    <textarea name="resumes" rows="5" cols="50"></textarea><br>
+    <button type="submit">Submit Resumes</button>
+</form>
+
+<hr>
+
+<h2>Actions</h2>
+<a href="/shortlist-ui"><button>View Shortlist</button></a>
+<a href="/interview-ui"><button>Generate Interview</button></a>
+<a href="/report-ui"><button>View Report</button></a>
+
+</body>
+</html>

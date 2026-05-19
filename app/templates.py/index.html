@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Results</title>
+</head>
+<body>
+
+<h1>Results</h1>
+
+{% if type == "jd" %}
+<h2>JD Analysis</h2>
+<pre>{{ data }}</pre>
+
+{% elif type == "resumes" %}
+<h2>Resume Scores</h2>
+{% for c in data %}
+    <p><b>{{ c.name }}</b> - Score: {{ c.score }}</p>
+{% endfor %}
+
+{% elif type == "shortlist" %}
+<h2>Shortlisted Candidates</h2>
+{% for c in data %}
+    <p>{{ c.name }} - {{ c.score }}</p>
+{% endfor %}
+
+{% elif type == "interview" %}
+<h2>Interview Questions</h2>
+<ul>
+{% for q in data %}
+    <li>{{ q }}</li>
+{% endfor %}
+</ul>
+
+{% elif type == "report" %}
+<h2>Final Report</h2>
+<pre>{{ data }}</pre>
+
+{% endif %}
+
+<br><br>
+<a href="/"><button>Back</button></a>
+
+</body>
+</html>

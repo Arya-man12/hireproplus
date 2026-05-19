@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Results - HireProPlus</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <!-- Back Button -->
+                <a href="/" class="btn btn-outline-primary mb-4">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+
+                {% if type == "jd" %}
+                <div class="card shadow-lg">
+                    <div class="card-header bg-primary text-white text-center">
+                        <h2 class="mb-0"><i class="fas fa-file-alt me-2"></i>Job Description Analysis</h2>
+                    </div>
+                    <div class="card-body">
+                        <pre class="bg-light p-4 rounded border" style="white-space: pre-wrap; font-size: 0.95em;">{{ data | tojson(indent=2) }}</pre>
+                        <div class="mt-4 text-center">
+                            <a href="/submit-resumes" class="btn btn-success btn-lg">
+                                <i class="fas fa-users me-2"></i>Screen Resumes Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                {% elif type == "resumes" %}
+                <div class="card shadow-lg">
+                    <div class="card-header bg-success text-white text-center">
+                        <h2 class="mb-0"><i class="fas fa-chart-line me-2"></i>Resume Screening Results</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="resumesTable">
+
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Candidate</th>
+                                        <th>Score</th>
+                                        <th>Strengths</th>
+                                        <th>Gaps</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for c in data %}
+                                    <tr>
+                                        <td><strong>{{ c.name }}</strong></td>
+                                        <td>
+                                            <div class="progress me-3" style="width: 150px; height: 20px;">
+                                                <div class="progress-bar bg-{% if c.score >= 85 %}success{% elif c.score >= 70 %}warning{% else %}danger{% endif %}" 
+                                                     role="progressbar" style="width: {{ c.score }}%" aria-valuenow="{{ c.score }}" aria-valuemin="0" aria-valuemax="100">
+                                                    {{ c.score }}%
+                                                </div>
+                                            </div>
+                                            <button class="btn btn-sm btn-outline-info ms-2" data-bs-toggle="modal" data-bs-target="#resumeModal{{ loop.index0 }}">Preview Resume</button>
+                                            <!-- Resume Modal for resumes table -->
+                                            <div class="modal fade" id="resumeModal{{ loop.index0 }}" tabindex="-1">
+                                              <div class="modal-dialog modal-xl">
+                                                <div class="modal-content">
+                                                  <div class="modal-header">
+                                                    <h5 class="modal-title">{{ c.name }}</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                  </div>
+                                                  <div class="modal-body">
+                                                    <pre class="bg-light p-3 rounded small" style="max-height: 500px; overflow-y: auto; white-space: pre-wrap;">{{ c.resume }}</pre>
+                                                  </div>
+                                                </div>
+                                              </div>
+                                            </div>
+
+                                        </td>
+                                        <td>
+                                            {% if c.strengths %}
+                                                <ul class="mb-0">
+                                                    {% for strength in c.strengths %}
+                                                    <li class="text-success"><i class="fas fa-check me-1"></i>{{ strength }}</li>
+                                                    {% endfor %}
+                                                </ul>
+                                            {% else %}
+                                                <span class="text-muted">No strengths identified</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if c.gaps %}
+                                                <ul class="mb-0">
+                                                    {% for gap in c.gaps %}
+                                                    <li class="text-danger"><i class="fas fa-times me-1"></i>{{ gap }}</li>
+                                                    {% endfor %}
+                                                </ul>
+                                            {% else %}
+                                                <span class="text-success">No gaps</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="mt-4 text-center">
+                            <a href="/shortlist-ui" class="btn btn-primary btn-lg me-3">
+                                <i class="fas fa-star me-2"></i>View Shortlist
+                            </a>
+                            <a href="/report-ui" class="btn btn-success btn-lg">
+                                <i class="fas fa-chart-bar me-2"></i>Full Report
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                {% elif type == "shortlist" %}
+                <div class="card shadow-lg">
+                    <div class="card-header bg-warning text-white text-center">
+                        <h2 class="mb-0"><i class="fas fa-star me-2"></i>Shortlisted Candidates</h2>
+                    </div>
+                    <div class="card-body">
+                        {% if data %}
+                        <div class="row">
+                            {% for c in data %}
+                            <div class="col-md-6 col-lg-4 mb-4">
+                                <div class="card h-100 border-primary shadow">
+                                    <div class="card-body text-center">
+                                        <h5 class="card-title text-primary">{{ c.name }}</h5>
+                                        <div class="progress mb-3" style="height: 25px;">
+                                            <div class="progress-bar bg-success" role="progressbar" style="width: {{ c.score }}%" 
+                                                 aria-valuenow="{{ c.score }}" aria-valuemin="0" aria-valuemax="100">
+                                                {{ c.score }}%
+                                            </div>
+                                        </div>
+                                        <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#candidateModal{{ loop.index }}">View Details</button>
+                                        <!-- Modal for candidate {{ loop.index }} -->
+                                        <div class="modal fade" id="candidateModal{{ loop.index }}" tabindex="-1">
+                                          <div class="modal-dialog modal-lg">
+                                            <div class="modal-content">
+                                              <div class="modal-header">
+                                                <h5 class="modal-title">{{ c.name }}</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                              </div>
+                                              <div class="modal-body">
+                                                <h6>Resume Preview:</h6>
+                                                <pre class="bg-light p-3 rounded small" style="max-height: 400px; overflow-y: auto;">{{ c.resume[:1000] }}...</pre>
+                                                <h6>Strengths:</h6>
+                                                <ul>
+                                                {% for s in c.strengths %}
+                                                  <li>{{ s }}</li>
+                                                {% endfor %}
+                                                </ul>
+                                                <h6>Gaps:</h6>
+                                                <ul>
+                                                {% for g in c.gaps %}
+                                                  <li>{{ g }}</li>
+                                                {% endfor %}
+                                                </ul>
+                                              </div>
+                                            </div>
+                                          </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted">No candidates shortlisted yet</h4>
+                            <p class="text-muted">Screen some resumes first!</p>
+                            <a href="/" class="btn btn-primary">Back to Dashboard</a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% elif type == "interview" %}
+                <div class="card shadow-lg">
+                    <div class="card-header bg-info text-white text-center">
+                        <h2 class="mb-0"><i class="fas fa-microphone me-2"></i>Interview Questions</h2>
+                    </div>
+                    <div class="card-body">
+                        {% if data %}
+                        <div class="accordion" id="questionsAccordion">
+                            {% for q in data %}
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#q{{ loop.index }}">
+                                        Question {{ loop.index }}
+                                    </button>
+                                </h2>
+                                <div id="q{{ loop.index }}" class="accordion-collapse collapse show" data-bs-parent="#questionsAccordion">
+                                    <div class="accordion-body">
+                                        {{ q }}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-question-circle fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted">No questions generated</h4>
+                            <p class="text-muted">Process a JD first!</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% elif type == "report" %}
+                <div class="card shadow-lg">
+                    <div class="card-header bg-dark text-white text-center">
+                        <h2 class="mb-0"><i class="fas fa-file-alt me-2"></i>Complete Recruitment Report</h2>
+                    </div>
+                    <div class="card-body">
+                        <pre class="bg-light p-4 rounded border" style="white-space: pre-wrap; font-size: 0.9em; max-height: 500px; overflow-y: auto;">{{ data | tojson(indent=2) }}</pre>
+                    </div>
+                </div>
+
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Simple table sorting for resumes
+      document.addEventListener('DOMContentLoaded', function() {
+        const table = document.getElementById('resumesTable');
+        if (table) {
+          const headers = table.querySelectorAll('th');
+          headers.forEach((header, index) => {
+            header.style.cursor = 'pointer';
+            header.addEventListener('click', () => sortTable(index));
+          });
+        }
+      });
+
+      function sortTable(colIndex) {
+        const table = document.getElementById('resumesTable');
+        const tbody = table.tBodies[0];
+        const rows = Array.from(tbody.rows);
+        
+        rows.sort((a, b) => {
+          let aVal = a.cells[colIndex].textContent.trim();
+          let bVal = b.cells[colIndex].textContent.trim();
+          
+          if (colIndex === 1) { // Score column
+            aVal = parseFloat(aVal) || 0;
+            bVal = parseFloat(bVal) || 0;
+            return bVal - aVal; // Descending
+          }
+          return aVal.localeCompare(bVal);
+        });
+        
+        rows.forEach(row => tbody.appendChild(row));
+      }
+
+      // Global error handling - show user-friendly message if no data
+      window.addEventListener('load', function() {
+        {% if not data %}
+          const alertDiv = document.createElement('div');
+          alertDiv.className = 'alert alert-warning text-center';
+          alertDiv.innerHTML = `
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>No data available</strong> for this section. 
+            <a href="/" class="alert-link">Return to dashboard</a> to start.
+          `;
+          document.querySelector('.col-lg-10').prepend(alertDiv);
+        {% endif %}
+      });
+    </script>
+
+</body>
+</html>
+
